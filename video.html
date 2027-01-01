@@ -126,6 +126,11 @@
      .info-section { margin-top: 3rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; }
  .info-section h2 { margin-top: 0; font-size: 1.25rem; }
  .info-section h3 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.25rem; }
+    .preview-box { margin-top: 1.25rem; text-align: center; display: none; }
+    .preview-box video, .preview-box img { max-width: 100%; max-height: 280px; border-radius: 8px; border: 1px solid var(--border); }
+    .preview-box audio { width: 100%; margin-top: 0.5rem; }
+    button.download-btn { background: #16a34a; width: 100%; margin-top: 1rem; display: none; }
+    button.download-btn:hover { background: #15803d; }
 
     footer {
       text-align: center;
@@ -182,6 +187,8 @@
           <div class="progress-bar" id="progressBar"></div>
         </div>
       </div>
+          <div class="preview-box" id="previewBox"></div>
+      <button class="download-btn" id="downloadBtn">Download Converted File</button>
 
     </section>
      <section class="info-section" id="how-it-works">
@@ -227,6 +234,29 @@
     const statusBox = document.getElementById("statusBox");
 
     let selectedFile = null;
+        const statusText = document.getElementById("statusText");
+    const progressContainer = document.getElementById("progressContainer");
+    const progressBar = document.getElementById("progressBar");
+    const previewBox = document.getElementById("previewBox");
+    const downloadBtn = document.getElementById("downloadBtn");
+    let readyBlob = null;
+    let readyFileName = "output.mp4";
+
+    ffmpeg.setProgress(({ ratio }) => {
+      const percent = Math.min(100, Math.max(0, Math.round(ratio * 100)));
+      progressBar.style.width = percent + "%";
+      statusText.textContent = "Converting video... " + percent + "%";
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!readyBlob) return;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(readyBlob);
+      link.download = readyFileName;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+
 
     dropZone.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", (e) => {
@@ -235,6 +265,11 @@
         fileNameDisplay.textContent = selectedFile.name;
         controls.style.display = "flex";
         statusBox.style.display = "none";
+        previewBox.style.display = "none";
+        previewBox.innerHTML = "";
+        downloadBtn.style.display = "none";
+        readyBlob = null;
+
       }
     });
 
@@ -242,8 +277,11 @@
       if (!selectedFile) return;
 
       convertBtn.disabled = true;
-      statusBox.style.display = "block";
-      statusBox.textContent = "Loading conversion engine (first time takes ~10 seconds)...";
+         statusBox.style.display = "block";
+         statusText.textContent = "Loading conversion engine (first time takes ~10 seconds)...";
+         progressContainer.style.display = "none";
+         progressBar.style.width = "0%";
+
 
       try {
         if (!ffmpeg.isLoaded()) {
@@ -255,9 +293,12 @@
         const baseName = selectedFile.name.replace(/\.[^/.]+$/, "");
         const outputName = `output.${targetExt}`;
 
-        statusBox.textContent = "Converting video in your browser... Please keep this tab open.";
+  
 
         // Write file into virtual browser memory
+             statusText.textContent = "Converting video... 0%";
+     progressContainer.style.display = "block";
+
         ffmpeg.FS("writeFile", inputName, await fetchFile(selectedFile));
 
               // Run FFmpeg command
@@ -269,24 +310,44 @@
           await ffmpeg.run("-i", inputName, "-c:v", "libx264", "-preset", "ultrafast", outputName);
         }
 
-        // Read result and trigger download
+              // Read result and show preview + Download button
         const data = ffmpeg.FS("readFile", outputName);
         const mimeTypes = { mp4: "video/mp4", mp3: "audio/mpeg", gif: "image/gif" };
-        const blob = new Blob([data.buffer], { type: mimeTypes[targetExt] });
+        readyBlob = new Blob([data.buffer], { type: mimeTypes[targetExt] });
+        readyFileName = baseName + "." + targetExt;
+        const previewUrl = URL.createObjectURL(readyBlob);
 
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `${baseName}.${targetExt}`;
-        link.click();
+        previewBox.innerHTML = "";
+        if (targetExt === "mp3") {
+          const audioEl = document.createElement("audio");
+          audioEl.controls = true;
+          audioEl.src = previewUrl;
+          previewBox.appendChild(audioEl);
+        } else if (targetExt === "gif") {
+          const imgEl = document.createElement("img");
+          imgEl.src = previewUrl;
+          imgEl.alt = "Converted GIF preview";
+          previewBox.appendChild(imgEl);
+        } else {
+          const videoEl = document.createElement("video");
+          videoEl.controls = true;
+          videoEl.src = previewUrl;
+          previewBox.appendChild(videoEl);
+        }
+
+        progressBar.style.width = "100%";
+        previewBox.style.display = "block";
+        downloadBtn.textContent = "Download " + readyFileName;
+        downloadBtn.style.display = "block";
+        statusText.textContent = "Done! Preview your file below or click Download.";
 
         // Clean up memory
         ffmpeg.FS("unlink", inputName);
         ffmpeg.FS("unlink", outputName);
-
-        statusBox.textContent = "Done! Your download has started.";
       } catch (err) {
         console.error(err);
-        statusBox.textContent = "Error: " + (err.message || err);
+        progressContainer.style.display = "none";
+        statusText.textContent = "Error: " + (err.message || err);
       } finally {
         convertBtn.disabled = false;
       }
