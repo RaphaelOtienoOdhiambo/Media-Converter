@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Online Photo Converter - JPG, PNG, WEBP</title>
+  <title>Free Online Photo Converter, Compressor &amp; Resizer - AllFileConverter</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -14,178 +14,39 @@
       --muted: #64748b;
       --border: #e2e8f0;
     }
-
-    * {
-      box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    header .logo {
-      font-weight: 700;
-      font-size: 1.25rem;
-      color: var(--primary);
-      text-decoration: none;
-    }
-
-    nav a {
-      margin-left: 1.25rem;
-      text-decoration: none;
-      color: var(--text);
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    nav a:hover {
-      color: var(--primary);
-    }
-
-    main {
-      max-width: 720px;
-      margin: 2.5rem auto;
-      padding: 0 1rem;
-    }
-
-    .hero {
-      text-align: center;
-      margin-bottom: 2rem;
-    }
-
-    .hero h1 {
-      font-size: 2rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .hero p {
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .converter-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2rem;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    }
-
-    .drop-zone {
-      border: 2px dashed #cbd5e1;
-      border-radius: 10px;
-      padding: 2.5rem 1rem;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
-    }
-
-    .drop-zone:hover, .drop-zone.dragover {
-      border-color: var(--primary);
-      background: #eff6ff;
-    }
-
-    .drop-zone p {
-      margin: 0.5rem 0 0;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .controls {
-      margin-top: 1.5rem;
-      display: none;
-      gap: 1rem;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .control-group {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    select, button {
-      padding: 0.65rem 1rem;
-      border-radius: 8px;
-      font-size: 1rem;
-    }
-
-    select {
-      border: 1px solid var(--border);
-      background: #fff;
-    }
-
-    button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    button:hover {
-      background: var(--primary-hover);
-    }
-
-    .preview-area {
-      margin-top: 1.5rem;
-      text-align: center;
-      display: none;
-    }
-
-    .preview-area img {
-      max-width: 100%;
-      max-height: 260px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .file-info {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-top: 0.5rem;
-    }
-
-    .info-section {
-      margin-top: 3rem;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.75rem;
-    }
-
-    .info-section h2 {
-      margin-top: 0;
-      font-size: 1.25rem;
-    }
-
-    footer {
-      text-align: center;
-      padding: 2rem 1rem;
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background-color: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    header .logo { font-weight: 700; font-size: 1.25rem; color: var(--primary); text-decoration: none; }
+    nav a { margin-left: 1.25rem; text-decoration: none; color: var(--text); font-size: 0.95rem; font-weight: 500; }
+    nav a:hover { color: var(--primary); }
+    main { max-width: 720px; margin: 2.5rem auto; padding: 0 1rem; }
+    .hero { text-align: center; margin-bottom: 2rem; }
+    .hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .hero p { color: var(--muted); margin: 0; }
+    .converter-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+    .drop-zone { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 2.5rem 1rem; text-align: center; cursor: pointer; }
+    .drop-zone:hover, .drop-zone.dragover { border-color: var(--primary); background: #eff6ff; }
+    .drop-zone p { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+    .preview-area { margin-top: 1.5rem; text-align: center; display: none; }
+    .preview-area img { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--border); }
+    .file-info { font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem; }
+    .controls { margin-top: 1.5rem; display: none; flex-direction: column; gap: 1.25rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .control-row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .control-group { display: flex; align-items: center; gap: 0.5rem; }
+    select, input[type="number"], button { padding: 0.6rem 0.9rem; border-radius: 8px; font-size: 0.95rem; }
+    select, input[type="number"] { border: 1px solid var(--border); background: #fff; }
+    input[type="number"] { width: 110px; }
+    input[type="range"] { cursor: pointer; }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; width: 100%; padding: 0.8rem; font-size: 1rem; }
+    button:hover { background: var(--primary-hover); }
+    .result-note { text-align: center; font-size: 0.9rem; color: #15803d; font-weight: 500; display: none; }
+    .info-section { margin-top: 3rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; }
+    .info-section h2 { margin-top: 0; font-size: 1.25rem; }
+    .info-section h3 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.25rem; }
+    footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; }
   </style>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6562293179858277"
-     crossorigin="anonymous"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6562293179858277" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -193,19 +54,16 @@
     <a href="index.html" class="logo">AllFileConverter</a>
     <nav>
       <a href="index.html">Photo Converter</a>
-       <a href="video.html">Video Converter</a>
+      <a href="video.html">Video Converter</a>
       <a href="pdf.html">PDF Converter</a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
-      <h1>Free Photo Format Converter</h1>
-      <p>Convert JPG, PNG, and WEBP images instantly in your browser. 100% private—files never leave your device.</p>
+      <h1>Photo Converter, Compressor &amp; Resizer</h1>
+      <p>Convert formats, shrink file sizes, and resize dimensions instantly in your browser. 100% private.</p>
     </section>
-
-    <!-- PASTE YOUR AD NETWORK CODE BELOW LATER -->
-    <!-- <div id="ad-slot-top"></div> -->
 
     <section class="converter-card">
       <div class="drop-zone" id="dropZone">
@@ -220,126 +78,54 @@
       </div>
 
       <div class="controls" id="controls">
-        <div class="control-group">
-          <label for="formatSelect"><strong>Convert to:</strong></label>
-          <select id="formatSelect">
-            <option value="image/jpeg">JPG (.jpg)</option>
-            <option value="image/png">PNG (.png)</option>
-            <option value="image/webp">WEBP (.webp)</option>
-          </select>
+        <div class="control-row">
+          <div class="control-group">
+            <label for="formatSelect"><strong>Format:</strong></label>
+            <select id="formatSelect">
+              <option value="image/jpeg">JPG (.jpg)</option>
+              <option value="image/webp">WEBP (.webp)</option>
+              <option value="image/png">PNG (.png)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="widthInput"><strong>Max Width (px):</strong></label>
+            <input type="number" id="widthInput" min="50" max="10000" placeholder="Original" />
+          </div>
         </div>
-        <button id="convertBtn">Convert & Download</button>
+
+        <div class="control-row" id="qualityRow">
+          <div class="control-group" style="width: 100%; justify-content: space-between;">
+            <label for="qualityRange"><strong>Quality (Compression): <span id="qualityValue">85%</span></strong></label>
+            <input type="range" id="qualityRange" min="10" max="100" value="85" style="width: 55%;" />
+          </div>
+        </div>
+
+        <button id="convertBtn">Convert, Compress &amp; Download</button>
+        <div class="result-note" id="resultNote"></div>
       </div>
     </section>
 
     <section class="info-section" id="how-it-works">
-      <h2>How Our Browser Photo Converter Works</h2>
-      <p>Unlike traditional online converters that upload your personal photos to a remote server, AllFileConverter processes your images directly inside your web browser. This keeps your files completely private and makes conversions instantaneous.</p>
+      <h2>How Our Browser Photo Converter &amp; Compressor Works</h2>
+      <p>Unlike traditional online converters that upload your personal photos to a remote server, AllFileConverter processes your images directly inside your web browser. Your files stay completely private on your device.</p>
       <ul>
-        <li><strong>JPG:</strong> Best for everyday photos and smaller file sizes.</li>
-        <li><strong>PNG:</strong> Ideal for graphics, logos, and images needing transparent backgrounds.</li>
-        <li><strong>WEBP:</strong> Modern web format offering high quality at very small file sizes.</li>
+        <li><strong>Format Conversion:</strong> Switch between JPG, WEBP, and PNG in one click.</li>
+        <li><strong>File Compression:</strong> Lower the quality slider (70%-85% is the sweet spot) to shrink large photo files for faster website uploads and email attachments.</li>
+        <li><strong>Smart Resizing:</strong> Enter a custom width in pixels and AllFileConverter automatically adjusts the height so your photo never looks stretched.</li>
       </ul>
+
+      <h3>Which format gives the smallest file size?</h3>
+      <p>WEBP and JPG both support adjustable compression quality and create much smaller files than PNG, which is lossless and best reserved for logos or transparent backgrounds.</p>
     </section>
   </main>
 
-<footer>
-  &copy; 2027 AllFileConverter &middot;
-  <a href="about.html">About</a> &middot;
-  <a href="privacy.html">Privacy Policy</a>
-</footer>
+  <footer>
+    &copy; 2027 AllFileConverter &middot;
+    <a href="about.html">About</a> &middot;
+    <a href="privacy.html">Privacy Policy</a>
+  </footer>
 
-
-  <script>
-    const dropZone = document.getElementById("dropZone");
-    const fileInput = document.getElementById("fileInput");
-    const previewArea = document.getElementById("previewArea");
-    const imagePreview = document.getElementById("imagePreview");
-    const fileInfo = document.getElementById("fileInfo");
-    const controls = document.getElementById("controls");
-    const formatSelect = document.getElementById("formatSelect");
-    const convertBtn = document.getElementById("convertBtn");
-
-    let loadedImage = null;
-    let originalFileName = "converted-image";
-
-    dropZone.addEventListener("click", () => fileInput.click());
-
-    dropZone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropZone.classList.add("dragover");
-    });
-
-    dropZone.addEventListener("dragleave", () => {
-      dropZone.classList.remove("dragover");
-    });
-
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("dragover");
-      if (e.dataTransfer.files.length) {
-        handleFile(e.dataTransfer.files[0]);
-      }
-    });
-
-    fileInput.addEventListener("change", (e) => {
-      if (e.target.files.length) {
-        handleFile(e.target.files[0]);
-      }
-    });
-
-    function handleFile(file) {
-      if (!file.type.startsWith("image/")) {
-        alert("Please select a valid image file.");
-        return;
-      }
-
-      originalFileName = file.name.replace(/\.[^/.]+$/, "");
-      const reader = new FileReader();
-
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          loadedImage = img;
-          imagePreview.src = event.target.result;
-          fileInfo.textContent = `${file.name} (${img.width} × ${img.height} px)`;
-          previewArea.style.display = "block";
-          controls.style.display = "flex";
-        };
-        img.src = event.target.result;
-      };
-
-      reader.readAsDataURL(file);
-    }
-
-    convertBtn.addEventListener("click", () => {
-      if (!loadedImage) return;
-
-      const targetMime = formatSelect.value;
-      const extension = targetMime === "image/jpeg" ? "jpg" : targetMime.split("/")[1];
-
-      const canvas = document.createElement("canvas");
-      canvas.width = loadedImage.width;
-      canvas.height = loadedImage.height;
-
-      const ctx = canvas.getContext("2d");
-
-      // Fill white background when converting transparent PNG/WEBP to JPG
-      if (targetMime === "image/jpeg") {
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-
-      ctx.drawImage(loadedImage, 0, 0);
-
-      canvas.toBlob((blob) => {
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `${originalFileName}.${extension}`;
-        link.click();
-        URL.revokeObjectURL(link.href);
-      }, targetMime, 0.92);
-    });
-  </script>
+  <script src="index.js"></script>
 </body>
 </html>
