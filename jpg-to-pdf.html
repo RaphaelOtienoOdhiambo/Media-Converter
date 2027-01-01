@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Convert JPG and PNG photos to PDF online for free. Combine one or multiple images into a single PDF file directly in your browser." />
+  <title>JPG to PDF Converter Online Free - AllFileConverter</title>
+  <!-- PASTE jspdf.umd.min.js, heic2any.min.js, AND YOUR ADSENSE <script> TAG FROM pdf.html RIGHT BELOW THIS LINE -->
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background-color: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    header .logo { font-weight: 700; font-size: 1.25rem; color: var(--primary); text-decoration: none; }
+    nav a { margin-left: 1.25rem; text-decoration: none; color: var(--text); font-size: 0.95rem; font-weight: 500; }
+    nav a:hover { color: var(--primary); }
+    main { max-width: 720px; margin: 2.5rem auto; padding: 0 1rem; }
+    .hero { text-align: center; margin-bottom: 2rem; }
+    .hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .hero p { color: var(--muted); margin: 0; }
+    .converter-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+    .drop-zone { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 2.5rem 1rem; text-align: center; cursor: pointer; }
+    .drop-zone:hover, .drop-zone.dragover { border-color: var(--primary); background: #eff6ff; }
+    .drop-zone p { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+    .controls { margin-top: 1.5rem; display: none; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    button.action-btn { background: var(--primary); color: #fff; border: none; padding: 0.65rem 1.1rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button.action-btn:hover { background: var(--primary-hover); }
+    button.action-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .status-text { margin-top: 1rem; font-size: 0.9rem; color: var(--muted); text-align: center; }
+    .info-section { margin-top: 3rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; }
+    .info-section h2 { margin-top: 0; font-size: 1.25rem; }
+    .info-section h3 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.25rem; }
+    .related-links { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.9rem; }
+    .related-links a { color: var(--primary); text-decoration: none; margin-right: 1rem; font-weight: 500; }
+    footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">AllFileConverter</a>
+    <nav>
+      <a href="index.html">Photo Converter</a>
+      <a href="video.html">Video Converter</a>
+      <a href="pdf.html">PDF Converter</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Free JPG to PDF Converter</h1>
+      <p>Turn one or multiple JPG, PNG, or WEBP photos into a clean PDF document in seconds. 100% private.</p>
+    </section>
+
+    <section class="converter-card">
+      <div class="drop-zone" id="imgDropZone">
+        <strong>Click to select one or more JPG/PNG photos</strong> or drag and drop them here
+        <p>Hold Ctrl (Windows) or Cmd (Mac) to select multiple photos at once</p>
+        <input type="file" id="imgInput" accept="image/*,.heic,.heif" multiple hidden />
+      </div>
+
+      <div class="controls" id="imgControls">
+        <span id="imgCountText"></span>
+        <button class="action-btn" id="makePdfBtn">Convert JPG to PDF &amp; Download</button>
+      </div>
+      <div class="status-text" id="imgStatus"></div>
+    </section>
+
+    <section class="info-section">
+      <h2>How to Convert JPG to PDF Online</h2>
+      <p>Whether you are submitting scanned homework, receipts, or ID photos, converting images into a single <strong>.pdf</strong> file keeps every page in order and easy to print or email.</p>
+      <ol>
+        <li>Click the upload box above and choose one or several <strong>JPG, PNG, WEBP, or HEIC</strong> photos.</li>
+        <li>Click <strong>Convert JPG to PDF &amp; Download</strong>.</li>
+        <li>Your multi-page PDF downloads immediately—no files ever leave your browser.</li>
+      </ol>
+
+      <div class="related-links">
+        <strong>More Tools:</strong>
+        <a href="pdf.html">All PDF Tools &amp; Merger</a>
+        <a href="webp-to-jpg.html">WEBP to JPG</a>
+        <a href="mp4-to-mp3.html">MP4 to MP3</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2027 AllFileConverter &middot;
+    <a href="about.html">About</a> &middot;
+    <a href="privacy.html">Privacy Policy</a>
+  </footer>
+
+  <script>
+    var imgDropZone = document.getElementById("imgDropZone");
+    var imgInput = document.getElementById("imgInput");
+    var imgControls = document.getElementById("imgControls");
+    var imgCountText = document.getElementById("imgCountText");
+    var makePdfBtn = document.getElementById("makePdfBtn");
+    var imgStatus = document.getElementById("imgStatus");
+    var selectedImages = [];
+
+    imgDropZone.addEventListener("click", function() { imgInput.click(); });
+    imgDropZone.addEventListener("dragover", function(e) { e.preventDefault(); imgDropZone.classList.add("dragover"); });
+    imgDropZone.addEventListener("dragleave", function() { imgDropZone.classList.remove("dragover"); });
+    imgDropZone.addEventListener("drop", function(e) {
+      e.preventDefault();
+      imgDropZone.classList.remove("dragover");
+      handleImageFiles(e.dataTransfer.files);
+    });
+    imgInput.addEventListener("change", function(e) { handleImageFiles(e.target.files); });
+
+    function isValidPhoto(file) {
+      var name = file.name.toLowerCase();
+      return file.type.startsWith("image/") || name.endsWith(".heic") || name.endsWith(".heif");
+    }
+
+    function handleImageFiles(fileList) {
+      selectedImages = Array.from(fileList).filter(isValidPhoto);
+      if (!selectedImages.length) {
+        alert("Please select at least one valid photo file.");
+        return;
+      }
+      imgCountText.textContent = selectedImages.length + " photo(s) selected";
+      imgControls.style.display = "flex";
+      imgStatus.textContent = "";
+    }
+
+    makePdfBtn.addEventListener("click", async function() {
+      if (!selectedImages.length) return;
+      makePdfBtn.disabled = true;
+      imgStatus.textContent = "Building your PDF...";
+
+      try {
+        var jsPDF = window.jspdf.jsPDF;
+        var pdf = null;
+
+        for (var i = 0; i < selectedImages.length; i++) {
+          imgStatus.textContent = "Processing photo " + (i + 1) + " of " + selectedImages.length + "...";
+          var fileToRead = selectedImages[i];
+          var lowerName = fileToRead.name.toLowerCase();
+
+          if (lowerName.endsWith(".heic") || lowerName.endsWith(".heif")) {
+            var convertedBlob = await heic2any({ blob: fileToRead, toType: "image/jpeg", quality: 0.92 });
+            fileToRead = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+          }
+
+          var dataUrl = await new Promise(function(resolve, reject) {
+            var reader = new FileReader();
+            reader.onload = function() { resolve(reader.result); };
+            reader.onerror = reject;
+            reader.readAsDataURL(fileToRead);
+          });
+
+          var img = await new Promise(function(resolve, reject) {
+            var image = new Image();
+            image.onload = function() { resolve(image); };
+            image.onerror = reject;
+            image.src = dataUrl;
+          });
+
+          var orientation = img.width > img.height ? "l" : "p";
+          if (i === 0) {
+            pdf = new jsPDF({ orientation: orientation, unit: "px", format: [img.width, img.height] });
+          } else {
+            pdf.addPage([img.width, img.height], orientation);
+          }
+
+          var canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+          pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, img.width, img.height);
+        }
+
+        pdf.save("AllFileConverter-JPG-to-PDF.pdf");
+        imgStatus.textContent = "Done! Your PDF download has started.";
+      } catch (err) {
+        console.error(err);
+        imgStatus.textContent = "Something went wrong creating the PDF.";
+      } finally {
+        makePdfBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
