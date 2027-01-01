@@ -211,7 +211,8 @@
     // Use single-threaded core so it runs smoothly on GitHub Pages
     const ffmpeg = createFFmpeg({
       log: false,
-      corePath: "https://unpkg.com",
+      corePath: "https://cdn.jsdelivr.net/npm/@ffmpeg/core-st@0.11.1/dist/ffmpeg-core.js",
+
       mainName: "main"
     });
 
