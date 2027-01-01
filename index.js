@@ -9,12 +9,17 @@ var widthInput = document.getElementById("widthInput");
 var qualityRange = document.getElementById("qualityRange");
 var qualityValue = document.getElementById("qualityValue");
 var qualityRow = document.getElementById("qualityRow");
-var convertBtn = document.getElementById("convertBtn");
+var convertOnlyBtn = document.getElementById("convertOnlyBtn");
+var compressBtn = document.getElementById("compressBtn");
+var downloadBtn = document.getElementById("downloadBtn");
 var resultNote = document.getElementById("resultNote");
 
 var loadedImage = null;
 var originalFileName = "converted-image";
+var originalFileType = "image/jpeg";
 var originalFileSize = 0;
+var readyBlob = null;
+var readyDownloadName = "converted-image.jpg";
 
 function formatBytes(bytes) {
   if (bytes < 1024) return bytes + " B";
@@ -62,8 +67,11 @@ function handleFile(file) {
   }
 
   originalFileName = file.name.replace(/\.[^/.]+$/, "");
+  originalFileType = file.type || "image/jpeg";
   originalFileSize = file.size;
+  readyBlob = null;
   resultNote.style.display = "none";
+  downloadBtn.style.display = "none";
 
   var reader = new FileReader();
   reader.onload = function(event) {
@@ -82,14 +90,10 @@ function handleFile(file) {
   reader.readAsDataURL(file);
 }
 
-convertBtn.addEventListener("click", function() {
+function processImage(targetMime, targetWidth, quality, actionLabel) {
   if (!loadedImage) return;
 
-  var targetMime = formatSelect.value;
   var extension = targetMime === "image/jpeg" ? "jpg" : targetMime.split("/")[1];
-  var quality = parseInt(qualityRange.value, 10) / 100;
-
-  var targetWidth = parseInt(widthInput.value, 10);
   if (!targetWidth || targetWidth <= 0) {
     targetWidth = loadedImage.width;
   }
@@ -109,13 +113,40 @@ convertBtn.addEventListener("click", function() {
   ctx.drawImage(loadedImage, 0, 0, targetWidth, targetHeight);
 
   canvas.toBlob(function(blob) {
-    resultNote.textContent = "Saved! New size: " + formatBytes(blob.size) + " (was " + formatBytes(originalFileSize) + ") - " + targetWidth + " x " + targetHeight + " px";
-    resultNote.style.display = "block";
+    readyBlob = blob;
+    readyDownloadName = originalFileName + "." + extension;
+    imagePreview.src = URL.createObjectURL(blob);
 
-    var link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = originalFileName + "." + extension;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    resultNote.textContent = actionLabel + " complete! New size: " + formatBytes(blob.size) + " (was " + formatBytes(originalFileSize) + ") - " + targetWidth + " x " + targetHeight + " px (" + extension.toUpperCase() + ")";
+    resultNote.style.display = "block";
+    downloadBtn.textContent = "Download " + readyDownloadName + " (" + formatBytes(blob.size) + ")";
+    downloadBtn.style.display = "block";
   }, targetMime, quality);
+}
+
+// Button 1: Convert Format only (keeps original width & high 95% quality)
+convertOnlyBtn.addEventListener("click", function() {
+  var targetMime = formatSelect.value;
+  processImage(targetMime, loadedImage.width, 0.95, "Format conversion");
+});
+
+// Button 2: Compress & Resize (applies Max Width & Quality slider, keeping original format unless changed)
+compressBtn.addEventListener("click", function() {
+  var widthVal = parseInt(widthInput.value, 10);
+  var qualityVal = parseInt(qualityRange.value, 10) / 100;
+  var mimeToUse = (originalFileType === "image/png" && qualityVal < 1) ? "image/jpeg" : originalFileType;
+  if (formatSelect.value !== originalFileType) {
+    mimeToUse = formatSelect.value;
+  }
+  processImage(mimeToUse, widthVal, qualityVal, "Compression & resize");
+});
+
+// Button 3: Download the processed file
+downloadBtn.addEventListener("click", function() {
+  if (!readyBlob) return;
+  var link = document.createElement("a");
+  link.href = URL.createObjectURL(readyBlob);
+  link.download = readyDownloadName;
+  link.click();
+  URL.revokeObjectURL(link.href);
 });
