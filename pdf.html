@@ -100,10 +100,10 @@
           <button class="action-btn" id="makePdfBtn">Create PDF</button>
         </div>
         <div class="status-text" id="imgStatus"></div>
-             <div class="pdf-preview-box" id="imgPdfPreviewBox">
-       <iframe id="imgPdfPreviewFrame" title="Photos PDF Preview"></iframe>
+                <div id="imgPdfPreviewBox" style="display: none; width: 100%; margin-top: 1.5rem;">
+       <iframe id="imgPdfPreviewFrame" title="Photos PDF Preview" style="width: 100%; height: 650px; border: 1px solid #e2e8f0; border-radius: 8px; display: block;"></iframe>
      </div>
-     <button class="download-btn" id="downloadImgPdfBtn">Download PDF</button>
+     <button id="downloadImgPdfBtn" style="display: none; width: 100%; margin-top: 1rem; padding: 0.9rem 1.25rem; background: #16a34a; color: #ffffff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">Download PDF</button>
 
       </div>
 
@@ -142,16 +142,17 @@
           <button class="action-btn" id="mergePdfBtn">Merge PDFs</button>
         </div>
         <div class="status-text" id="mergeStatus"></div>
-              <div class="pdf-preview-box" id="mergePdfPreviewBox">
-       <iframe id="mergePdfPreviewFrame" title="Merged PDF Preview"></iframe>
-     </div>
-     <button class="download-btn" id="downloadMergePdfBtn">Download Merged PDF</button>
+               <div id="mergePdfPreviewBox" style="display: none; width: 100%; margin-top: 1.5rem;">
+          <iframe id="mergePdfPreviewFrame" title="Merged PDF Preview" style="width: 100%; height: 650px; border: 1px solid #e2e8f0; border-radius: 8px; display: block;"></iframe>
+        </div>
+        <button id="downloadMergePdfBtn" style="display: none; width: 100%; margin-top: 1rem; padding: 0.9rem 1.25rem; background: #16a34a; color: #ffffff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">Download Merged PDF</button>
 
       </div>
 
     </section>
 
-    <section class="info-section" id="how-it-works">
+    <section class="info-section" id="how-it-works" style="margin-top: 4.5rem;">
+
       <h2>How Our Browser PDF Converter Works</h2>
       <p>AllFileConverter builds and reads PDF documents right inside your web browser. Your personal documents, receipts, and photos are never sent to any external server.</p>
       <ul>
