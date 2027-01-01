@@ -26,6 +26,20 @@ var imgCountText = document.getElementById("imgCountText");
 var makePdfBtn = document.getElementById("makePdfBtn");
 var imgStatus = document.getElementById("imgStatus");
 var selectedImages = [];
+var imgPdfPreviewBox = document.getElementById("imgPdfPreviewBox");
+var imgPdfPreviewFrame = document.getElementById("imgPdfPreviewFrame");
+var downloadImgPdfBtn = document.getElementById("downloadImgPdfBtn");
+var readyImgPdfBlob = null;
+
+downloadImgPdfBtn.addEventListener("click", function() {
+  if (!readyImgPdfBlob) return;
+  var link = document.createElement("a");
+  link.href = URL.createObjectURL(readyImgPdfBlob);
+  link.download = "AllFileConverter-Photos.pdf";
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
 
 imgDropZone.addEventListener("click", function() { imgInput.click(); });
 imgDropZone.addEventListener("dragover", function(e) { e.preventDefault(); imgDropZone.classList.add("dragover"); });
@@ -51,6 +65,10 @@ function handleImageFiles(fileList) {
   imgCountText.textContent = selectedImages.length + " photo(s) selected";
   imgControls.style.display = "flex";
   imgStatus.textContent = "";
+  imgPdfPreviewBox.style.display = "none";
+  downloadImgPdfBtn.style.display = "none";
+  readyImgPdfBlob = null;
+
 }
 
 makePdfBtn.addEventListener("click", async function() {
@@ -94,8 +112,13 @@ makePdfBtn.addEventListener("click", async function() {
       pdf.addImage(cleanJpeg, "JPEG", 0, 0, img.width, img.height);
     }
 
-    pdf.save("AllFileConverter-Photos.pdf");
-    imgStatus.textContent = "Done! Your PDF download has started.";
+    readyImgPdfBlob = pdf.output("blob");
+imgPdfPreviewFrame.src = URL.createObjectURL(readyImgPdfBlob);
+imgPdfPreviewBox.style.display = "block";
+downloadImgPdfBtn.textContent = "Download AllFileConverter-Photos.pdf";
+downloadImgPdfBtn.style.display = "block";
+imgStatus.textContent = "Done! Preview your PDF below or click Download.";
+
   } catch (err) {
     console.error(err);
     imgStatus.textContent = "Something went wrong creating the PDF.";
@@ -241,6 +264,20 @@ var mergeList = document.getElementById("mergeList");
 var mergePdfBtn = document.getElementById("mergePdfBtn");
 var mergeStatus = document.getElementById("mergeStatus");
 var pdfFilesToMerge = [];
+var mergePdfPreviewBox = document.getElementById("mergePdfPreviewBox");
+var mergePdfPreviewFrame = document.getElementById("mergePdfPreviewFrame");
+var downloadMergePdfBtn = document.getElementById("downloadMergePdfBtn");
+var readyMergedPdfBlob = null;
+
+downloadMergePdfBtn.addEventListener("click", function() {
+  if (!readyMergedPdfBlob) return;
+  var link = document.createElement("a");
+  link.href = URL.createObjectURL(readyMergedPdfBlob);
+  link.download = "AllFileConverter-Merged.pdf";
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
 
 mergeDropZone.addEventListener("click", function() { mergeInput.click(); });
 mergeDropZone.addEventListener("dragover", function(e) { e.preventDefault(); mergeDropZone.classList.add("dragover"); });
@@ -264,6 +301,10 @@ function handleMergeFiles(fileList) {
   }).join("");
   mergeControls.style.display = "flex";
   mergeStatus.textContent = "";
+  mergePdfPreviewBox.style.display = "none";
+  downloadMergePdfBtn.style.display = "none";
+  readyMergedPdfBlob = null;
+
 }
 
 mergePdfBtn.addEventListener("click", async function() {
@@ -284,14 +325,13 @@ mergePdfBtn.addEventListener("click", async function() {
     }
 
     var mergedBytes = await mergedPdf.save();
-    var blob = new Blob([mergedBytes], { type: "application/pdf" });
-    var link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "AllFileConverter-Merged.pdf";
-    link.click();
-    URL.revokeObjectURL(link.href);
+   readyMergedPdfBlob = new Blob([mergedBytes], { type: "application/pdf" });
+mergePdfPreviewFrame.src = URL.createObjectURL(readyMergedPdfBlob);
+mergePdfPreviewBox.style.display = "block";
+downloadMergePdfBtn.textContent = "Download AllFileConverter-Merged.pdf";
+downloadMergePdfBtn.style.display = "block";
+mergeStatus.textContent = "Done! Preview your merged PDF below or click Download.";
 
-    mergeStatus.textContent = "Done! Your merged PDF download has started.";
   } catch (err) {
     console.error(err);
     mergeStatus.textContent = "Could not merge these PDFs. Make sure none are password-protected.";
