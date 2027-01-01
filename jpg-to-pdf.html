@@ -45,6 +45,11 @@
     .info-section h3 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.25rem; }
     .related-links { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.9rem; }
     .related-links a { color: var(--primary); text-decoration: none; margin-right: 1rem; font-weight: 500; }
+    .pdf-preview-box { margin-top: 1.25rem; display: none; }
+    .pdf-preview-box iframe { width: 100%; height: 380px; border: 1px solid var(--border); border-radius: 8px; }
+    button.download-btn { background: #16a34a; width: 100%; margin-top: 1rem; padding: 0.8rem; border: none; border-radius: 8px; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; display: none; }
+    button.download-btn:hover { background: #15803d; }
+
     footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
@@ -77,6 +82,11 @@
         <button class="action-btn" id="makePdfBtn">Convert JPG to PDF &amp; Download</button>
       </div>
       <div class="status-text" id="imgStatus"></div>
+      <div class="pdf-preview-box" id="pdfPreviewBox">
+        <iframe id="pdfPreviewFrame" title="PDF Preview"></iframe>
+      </div>
+      <button class="download-btn" id="downloadPdfBtn">Download PDF</button>
+
     </section>
 
     <section class="info-section">
@@ -111,6 +121,20 @@
     var makePdfBtn = document.getElementById("makePdfBtn");
     var imgStatus = document.getElementById("imgStatus");
     var selectedImages = [];
+    var pdfPreviewBox = document.getElementById("pdfPreviewBox");
+    var pdfPreviewFrame = document.getElementById("pdfPreviewFrame");
+    var downloadPdfBtn = document.getElementById("downloadPdfBtn");
+    var readyPdfBlob = null;
+
+ downloadPdfBtn.addEventListener("click", function() {
+   if (!readyPdfBlob) return;
+   var link = document.createElement("a");
+   link.href = URL.createObjectURL(readyPdfBlob);
+   link.download = "AllFileConverter-JPG-to-PDF.pdf";
+   link.click();
+   URL.revokeObjectURL(link.href);
+ });
+
 
     imgDropZone.addEventListener("click", function() { imgInput.click(); });
     imgDropZone.addEventListener("dragover", function(e) { e.preventDefault(); imgDropZone.classList.add("dragover"); });
@@ -136,6 +160,10 @@
       imgCountText.textContent = selectedImages.length + " photo(s) selected";
       imgControls.style.display = "flex";
       imgStatus.textContent = "";
+      pdfPreviewBox.style.display = "none";
+       downloadPdfBtn.style.display = "none";
+       readyPdfBlob = null;
+
     }
 
     makePdfBtn.addEventListener("click", async function() {
@@ -188,8 +216,13 @@
           pdf.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, img.width, img.height);
         }
 
-        pdf.save("AllFileConverter-JPG-to-PDF.pdf");
-        imgStatus.textContent = "Done! Your PDF download has started.";
+             readyPdfBlob = pdf.output("blob");
+     pdfPreviewFrame.src = URL.createObjectURL(readyPdfBlob);
+     pdfPreviewBox.style.display = "block";
+     downloadPdfBtn.textContent = "Download AllFileConverter-JPG-to-PDF.pdf";
+     downloadPdfBtn.style.display = "block";
+     imgStatus.textContent = "Done! Preview your PDF below or click Download.";
+
       } catch (err) {
         console.error(err);
         imgStatus.textContent = "Something went wrong creating the PDF.";
