@@ -209,3 +209,94 @@ extractPagesBtn.addEventListener("click", async function() {
     extractPagesBtn.disabled = false;
   }
 });
+
+
+var tabMergePdf = document.getElementById("tabMergePdf");
+var panelMergePdf = document.getElementById("panelMergePdf");
+
+tabImgToPdf.addEventListener("click", function() {
+  tabMergePdf.classList.remove("active");
+  panelMergePdf.classList.remove("active");
+});
+
+tabPdfToImg.addEventListener("click", function() {
+  tabMergePdf.classList.remove("active");
+  panelMergePdf.classList.remove("active");
+});
+
+tabMergePdf.addEventListener("click", function() {
+  tabImgToPdf.classList.remove("active");
+  tabPdfToImg.classList.remove("active");
+  panelImgToPdf.classList.remove("active");
+  panelPdfToImg.classList.remove("active");
+  tabMergePdf.classList.add("active");
+  panelMergePdf.classList.add("active");
+});
+
+var mergeDropZone = document.getElementById("mergeDropZone");
+var mergeInput = document.getElementById("mergeInput");
+var mergeControls = document.getElementById("mergeControls");
+var mergeCountText = document.getElementById("mergeCountText");
+var mergeList = document.getElementById("mergeList");
+var mergePdfBtn = document.getElementById("mergePdfBtn");
+var mergeStatus = document.getElementById("mergeStatus");
+var pdfFilesToMerge = [];
+
+mergeDropZone.addEventListener("click", function() { mergeInput.click(); });
+mergeDropZone.addEventListener("dragover", function(e) { e.preventDefault(); mergeDropZone.classList.add("dragover"); });
+mergeDropZone.addEventListener("dragleave", function() { mergeDropZone.classList.remove("dragover"); });
+mergeDropZone.addEventListener("drop", function(e) {
+  e.preventDefault();
+  mergeDropZone.classList.remove("dragover");
+  handleMergeFiles(e.dataTransfer.files);
+});
+mergeInput.addEventListener("change", function(e) { handleMergeFiles(e.target.files); });
+
+function handleMergeFiles(fileList) {
+  pdfFilesToMerge = Array.from(fileList).filter(function(f) { return f.type === "application/pdf"; });
+  if (pdfFilesToMerge.length < 2) {
+    alert("Please select at least 2 PDF files to merge.");
+    return;
+  }
+  mergeCountText.textContent = pdfFilesToMerge.length + " PDF files selected";
+  mergeList.innerHTML = pdfFilesToMerge.map(function(f, idx) {
+    return "<div>" + (idx + 1) + ". " + f.name + "</div>";
+  }).join("");
+  mergeControls.style.display = "flex";
+  mergeStatus.textContent = "";
+}
+
+mergePdfBtn.addEventListener("click", async function() {
+  if (pdfFilesToMerge.length < 2) return;
+  mergePdfBtn.disabled = true;
+  mergeStatus.textContent = "Merging your PDFs...";
+
+  try {
+    var PDFDocument = PDFLib.PDFDocument;
+    var mergedPdf = await PDFDocument.create();
+
+    for (var i = 0; i < pdfFilesToMerge.length; i++) {
+      mergeStatus.textContent = "Adding PDF " + (i + 1) + " of " + pdfFilesToMerge.length + "...";
+      var bytes = await pdfFilesToMerge[i].arrayBuffer();
+      var donorPdf = await PDFDocument.load(bytes);
+      var copiedPages = await mergedPdf.copyPages(donorPdf, donorPdf.getPageIndices());
+      copiedPages.forEach(function(page) { mergedPdf.addPage(page); });
+    }
+
+    var mergedBytes = await mergedPdf.save();
+    var blob = new Blob([mergedBytes], { type: "application/pdf" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "AllFileConverter-Merged.pdf";
+    link.click();
+    URL.revokeObjectURL(link.href);
+
+    mergeStatus.textContent = "Done! Your merged PDF download has started.";
+  } catch (err) {
+    console.error(err);
+    mergeStatus.textContent = "Could not merge these PDFs. Make sure none are password-protected.";
+  } finally {
+    mergePdfBtn.disabled = false;
+  }
+});
+
