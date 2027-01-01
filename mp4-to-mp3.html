@@ -46,6 +46,11 @@
     .info-section h2 { margin-top: 0; font-size: 1.25rem; }
     .related-links { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.9rem; }
     .related-links a { color: var(--primary); text-decoration: none; margin-right: 1rem; font-weight: 500; }
+    .preview-box { margin-top: 1.25rem; text-align: center; display: none; }
+    .preview-box audio { width: 100%; margin-top: 0.5rem; }
+    button.download-btn { background: #16a34a; width: 100%; margin-top: 1rem; display: none; }
+    button.download-btn:hover { background: #15803d; }
+
     footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
@@ -92,6 +97,9 @@
           <div class="progress-bar" id="progressBar"></div>
         </div>
       </div>
+      <div class="preview-box" id="previewBox"></div>
+      <button class="download-btn" id="downloadBtn">Download MP3 File</button>
+
     </section>
 
     <section class="info-section">
@@ -139,6 +147,20 @@
     const progressBar = document.getElementById("progressBar");
 
     let selectedFile = null;
+    const previewBox = document.getElementById("previewBox");
+    const downloadBtn = document.getElementById("downloadBtn");
+    let readyBlob = null;
+    let readyFileName = "output.mp3";
+
+    downloadBtn.addEventListener("click", () => {
+      if (!readyBlob) return;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(readyBlob);
+      link.download = readyFileName;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+
 
     ffmpeg.setProgress(({ ratio }) => {
       const percent = Math.min(100, Math.max(0, Math.round(ratio * 100)));
@@ -169,6 +191,11 @@
       statusBox.style.display = "none";
       progressContainer.style.display = "none";
       progressBar.style.width = "0%";
+      previewBox.style.display = "none";
+      previewBox.innerHTML = "";
+      downloadBtn.style.display = "none";
+      readyBlob = null;
+
     }
 
     convertBtn.addEventListener("click", async () => {
@@ -195,21 +222,33 @@
         await ffmpeg.run("-i", inputName, "-vn", "-ab", bitrateSelect.value, outputName);
 
         progressBar.style.width = "100%";
-        statusText.textContent = "Done! Your MP3 download has started.";
+                const filesInMem = ffmpeg.FS("readdir", "/");
+        if (!filesInMem.includes(outputName)) {
+          throw new Error("This video has no audio track to extract.");
+        }
 
         const data = ffmpeg.FS("readFile", outputName);
-        const blob = new Blob([data.buffer], { type: "audio/mpeg" });
+        readyBlob = new Blob([data.buffer], { type: "audio/mpeg" });
+        readyFileName = baseName + ".mp3";
+        const previewUrl = URL.createObjectURL(readyBlob);
 
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = `${baseName}.mp3`;
-        link.click();
-        URL.revokeObjectURL(link.href);
+        previewBox.innerHTML = "";
+        const audioEl = document.createElement("audio");
+        audioEl.controls = true;
+        audioEl.src = previewUrl;
+        previewBox.appendChild(audioEl);
+
+        progressBar.style.width = "100%";
+        previewBox.style.display = "block";
+        downloadBtn.textContent = "Download " + readyFileName;
+        downloadBtn.style.display = "block";
+        statusText.textContent = "Done! Listen to your MP3 below or click Download.";
 
         ffmpeg.FS("unlink", inputName);
         ffmpeg.FS("unlink", outputName);
       } catch (err) {
         console.error(err);
+        try { ffmpeg.exit(); } catch (e) {}
         progressContainer.style.display = "none";
         statusText.textContent = "Error: " + (err.message || err);
       } finally {
