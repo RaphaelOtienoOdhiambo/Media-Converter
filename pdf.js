@@ -1,4 +1,4 @@
-pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cloudflare.com";
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
 var tabImgToPdf = document.getElementById("tabImgToPdf");
 var tabPdfToImg = document.getElementById("tabPdfToImg");
