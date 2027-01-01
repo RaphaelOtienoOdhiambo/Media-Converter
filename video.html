@@ -123,6 +123,10 @@
       text-align: center;
     }
 
+     .info-section { margin-top: 3rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; }
+ .info-section h2 { margin-top: 0; font-size: 1.25rem; }
+ .info-section h3 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.25rem; }
+
     footer {
       text-align: center;
       padding: 2rem 1rem;
@@ -169,8 +173,29 @@
         </div>
       </div>
 
-      <div class="status-box" id="statusBox"></div>
+           <div class="status-box" id="statusBox">
+        <div id="statusText"></div>
+        <div class="progress-container" id="progressContainer">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+
     </section>
+     <section class="info-section" id="how-it-works">
+   <h2>How Our Browser Video Converter Works</h2>
+   <p>QuickConvert converts your video and audio files directly inside your web browser using WebAssembly technology. Because nothing is uploaded to a remote server, your personal videos stay 100% private on your device.</p>
+   <ul>
+     <li><strong>MP4 Video (.mp4):</strong> The most widely supported video format for phones, computers, and social media.</li>
+     <li><strong>MP3 Audio (.mp3):</strong> Extracts the audio track from any video clip into a lightweight music or voice file.</li>
+     <li><strong>Animated GIF (.gif):</strong> Turns short video clips into looping, silent animations easy to share anywhere.</li>
+   </ul>
+
+   <h3>Are my videos uploaded to a server?</h3>
+   <p>No. All processing happens locally using your own device's memory, so your files never leave your computer or phone.</p>
+
+   <h3>Why does the first conversion take a few seconds to start?</h3>
+   <p>The first time you click Convert, your browser downloads the lightweight conversion engine. After that first load, conversions start immediately.</p>
+ </section>
   </main>
 
 <footer>
