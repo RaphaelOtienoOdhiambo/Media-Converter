@@ -309,6 +309,11 @@
         } else {
           await ffmpeg.run("-i", inputName, "-c:v", "libx264", "-preset", "ultrafast", outputName);
         }
+             const filesInMem = ffmpeg.FS("readdir", "/");
+     if (!filesInMem.includes(outputName)) {
+       throw new Error(targetExt === "mp3" ? "This video has no audio track to extract." : "Conversion failed—try a shorter clip.");
+     }
+
 
               // Read result and show preview + Download button
         const data = ffmpeg.FS("readFile", outputName);
