@@ -258,11 +258,11 @@
         // Write file into virtual browser memory
         ffmpeg.FS("writeFile", inputName, await fetchFile(selectedFile));
 
-        // Run FFmpeg command
+              // Run FFmpeg command
         if (targetExt === "mp3") {
           await ffmpeg.run("-i", inputName, "-vn", "-ab", "192k", outputName);
         } else if (targetExt === "gif") {
-          await ffmpeg.run("-i", inputName, "-vf", "fps=10,scale=480:-1", outputName);
+          await ffmpeg.run("-t", "10", "-i", inputName, "-vf", "fps=10,scale=360:-1:flags=lanczos", outputName);
         } else {
           await ffmpeg.run("-i", inputName, "-c:v", "libx264", "-preset", "ultrafast", outputName);
         }
@@ -284,11 +284,12 @@
         statusBox.textContent = "Done! Your download has started.";
       } catch (err) {
         console.error(err);
-        statusBox.textContent = "Conversion failed. Try a smaller video file.";
+        statusBox.textContent = "Error: " + (err.message || err);
       } finally {
         convertBtn.disabled = false;
       }
     });
+
   </script>
 </body>
 </html>
