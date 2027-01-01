@@ -53,6 +53,11 @@
     .info-section { margin-top: 3rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; }
     .info-section h2 { margin-top: 0; font-size: 1.25rem; }
     .info-section h3 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.25rem; }
+     .pdf-preview-box { margin-top: 1.25rem; display: none; }
+ .pdf-preview-box iframe { width: 100%; height: 380px; border: 1px solid var(--border); border-radius: 8px; }
+ button.download-btn { background: #16a34a; width: 100%; margin-top: 1rem; padding: 0.8rem; border: none; border-radius: 8px; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer; display: none; }
+ button.download-btn:hover { background: #15803d; }
+
     footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; }
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6562293179858277"
@@ -94,6 +99,11 @@
           <button class="action-btn" id="makePdfBtn">Create &amp; Download PDF</button>
         </div>
         <div class="status-text" id="imgStatus"></div>
+             <div class="pdf-preview-box" id="imgPdfPreviewBox">
+       <iframe id="imgPdfPreviewFrame" title="Photos PDF Preview"></iframe>
+     </div>
+     <button class="download-btn" id="downloadImgPdfBtn">Download PDF</button>
+
       </div>
 
       <div class="tool-panel" id="panelPdfToImg">
@@ -131,6 +141,11 @@
           <button class="action-btn" id="mergePdfBtn">Merge &amp; Download PDF</button>
         </div>
         <div class="status-text" id="mergeStatus"></div>
+              <div class="pdf-preview-box" id="mergePdfPreviewBox">
+       <iframe id="mergePdfPreviewFrame" title="Merged PDF Preview"></iframe>
+     </div>
+     <button class="download-btn" id="downloadMergePdfBtn">Download Merged PDF</button>
+
       </div>
 
     </section>
