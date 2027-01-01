@@ -94,7 +94,7 @@ makePdfBtn.addEventListener("click", async function() {
       pdf.addImage(cleanJpeg, "JPEG", 0, 0, img.width, img.height);
     }
 
-    pdf.save("QuickConvert-Photos.pdf");
+    pdf.save("AllFileConverter-Photos.pdf");
     imgStatus.textContent = "Done! Your PDF download has started.";
   } catch (err) {
     console.error(err);
