@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Convert PNG images to JPG online for free. Shrink large PNG screenshots into lightweight JPG files instantly in your browser with zero uploads." />
+  <title>PNG to JPG Converter Online Free - AllFileConverter</title>
+  <!-- PASTE YOUR ADSENSE <script> TAG FROM index.html RIGHT BELOW THIS LINE -->
+  
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background-color: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    header .logo { font-weight: 700; font-size: 1.25rem; color: var(--primary); text-decoration: none; }
+    nav a { margin-left: 1.25rem; text-decoration: none; color: var(--text); font-size: 0.95rem; font-weight: 500; }
+    nav a:hover { color: var(--primary); }
+    main { max-width: 720px; margin: 2.5rem auto; padding: 0 1rem; }
+    .hero { text-align: center; margin-bottom: 2rem; }
+    .hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .hero p { color: var(--muted); margin: 0; }
+    .converter-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+    .drop-zone { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 2.5rem 1rem; text-align: center; cursor: pointer; }
+    .drop-zone:hover, .drop-zone.dragover { border-color: var(--primary); background: #eff6ff; }
+    .drop-zone p { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+    .preview-area { margin-top: 1.5rem; text-align: center; display: none; }
+    .preview-area img { max-width: 100%; max-height: 260px; border-radius: 8px; border: 1px solid var(--border); }
+    .file-info { font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem; }
+    .controls { margin-top: 1.5rem; display: none; flex-direction: column; gap: 1.25rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .control-row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .control-group { display: flex; align-items: center; gap: 0.5rem; }
+    select, input[type="number"] { padding: 0.6rem 0.9rem; border-radius: 8px; font-size: 0.95rem; border: 1px solid var(--border); background: #fff; }
+    input[type="number"] { width: 110px; }
+    input[type="range"] { cursor: pointer; }
+    .btn-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    button { background: var(--primary); color: #fff; border: none; font-weight: 600; cursor: pointer; flex: 1; min-width: 160px; padding: 0.8rem; font-size: 1rem; border-radius: 8px; }
+    button:hover { background: var(--primary-hover); }
+    button.secondary-btn { background: #0f172a; }
+    button.secondary-btn:hover { background: #334155; }
+    button.download-btn { background: #16a34a; width: 100%; display: none; }
+    button.download-btn:hover { background: #15803d; }
+    .result-note { text-align: center; font-size: 0.9rem; color: #15803d; font-weight: 500; display: none; }
+    .info-section { margin-top: 3rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; }
+    .info-section h2 { margin-top: 0; font-size: 1.25rem; }
+    .info-section h3 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.25rem; }
+    .related-links { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.9rem; }
+    .related-links a { color: var(--primary); text-decoration: none; margin-right: 1rem; font-weight: 500; }
+    footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">AllFileConverter</a>
+    <nav>
+      <a href="index.html">Photo Converter</a>
+      <a href="video.html">Video Converter</a>
+      <a href="pdf.html">PDF Converter</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Free PNG to JPG Converter</h1>
+      <p>Convert heavy PNG screenshots and graphics into smaller, fast-loading JPG files in your browser. 100% private.</p>
+    </section>
+
+    <section class="converter-card">
+      <div class="drop-zone" id="dropZone">
+        <strong>Click to choose a PNG image</strong> or drag and drop it here
+        <p>Converts .png files to .jpg with adjustable compression quality</p>
+        <input type="file" id="fileInput" accept="image/png,image/*" hidden />
+      </div>
+
+      <div class="preview-area" id="previewArea">
+        <img id="imagePreview" alt="Selected PNG preview" />
+        <div class="file-info" id="fileInfo"></div>
+      </div>
+
+      <div class="controls" id="controls">
+        <div class="control-row">
+          <div class="control-group">
+            <label for="formatSelect"><strong>Output Format:</strong></label>
+            <select id="formatSelect">
+              <option value="image/jpeg" selected>JPG (.jpg)</option>
+              <option value="image/webp">WEBP (.webp)</option>
+              <option value="image/png">PNG (.png)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="widthInput"><strong>Max Width (px):</strong></label>
+            <input type="number" id="widthInput" min="50" max="10000" placeholder="Original" />
+          </div>
+        </div>
+
+        <div class="control-row" id="qualityRow">
+          <div class="control-group" style="width: 100%; justify-content: space-between;">
+            <label for="qualityRange"><strong>JPG Quality: <span id="qualityValue">85%</span></strong></label>
+            <input type="range" id="qualityRange" min="10" max="100" value="85" style="width: 55%;" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="convertOnlyBtn">1. Convert PNG to JPG</button>
+          <button id="compressBtn" class="secondary-btn">2. Compress &amp; Resize</button>
+        </div>
+
+        <div class="result-note" id="resultNote"></div>
+        <button id="downloadBtn" class="download-btn">Download JPG Photo</button>
+      </div>
+    </section>
+
+    <section class="info-section">
+      <h2>Why Convert PNG to JPG?</h2>
+      <p>Screenshots on Mac, Windows, and phones save as lossless <strong>.png</strong> files by default, which can easily take up several megabytes per image. Converting PNG to <strong>.jpg</strong> shrinks file sizes by up to 80%, making your images much faster to upload to forms, websites, and emails.</p>
+
+      <h3>How to Convert PNG to JPG in 3 Steps</h3>
+      <ol>
+        <li>Click the upload box above and choose your <strong>.png</strong> image.</li>
+        <li>Click <strong>1. Convert PNG to JPG</strong> (or <strong>2. Compress &amp; Resize</strong> to shrink the dimensions too).</li>
+        <li>Check the live preview and new file size, then click the green <strong>Download</strong> button.</li>
+      </ol>
+
+      <div class="related-links">
+        <strong>More Tools:</strong>
+        <a href="webp-to-jpg.html">WEBP to JPG</a>
+        <a href="jpg-to-pdf.html">JPG to PDF</a>
+        <a href="merge-pdf.html">Merge PDFs</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2027 AllFileConverter &middot;
+    <a href="about.html">About</a> &middot;
+    <a href="privacy.html">Privacy Policy</a>
+  </footer>
+
+  <script src="index.js"></script>
+</body>
+</html>
