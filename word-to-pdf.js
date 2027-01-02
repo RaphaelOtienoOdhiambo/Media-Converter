@@ -1,7 +1,6 @@
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-
-var mode = "docx-to-pdf"; // or "pdf-to-docx"
+var mode = document.body.getAttribute("data-default-mode") || "docx-to-pdf";
 var flipBtn = document.getElementById("flipDirectionBtn");
 var fromBadge = document.getElementById("fromBadge");
 var toBadge = document.getElementById("toBadge");
@@ -27,10 +26,12 @@ var renderArea = document.getElementById("docxRenderArea");
 var selectedFile = null;
 var readyPdfBlob = null;
 var readyDownloadName = "AllFileConverter-Document.pdf";
+var structuredPages = [];
 
 function resetAll() {
   selectedFile = null;
   readyPdfBlob = null;
+  structuredPages = [];
   fileInput.value = "";
   controls.style.display = "none";
   statusText.textContent = "";
@@ -40,20 +41,17 @@ function resetAll() {
   extractedTextArea.value = "";
 }
 
-flipBtn.addEventListener("click", function() {
-  resetAll();
-  if (mode === "docx-to-pdf") {
-    mode = "pdf-to-docx";
+function applyModeUI() {
+  if (mode === "pdf-to-docx") {
     fromBadge.textContent = "PDF (.pdf)";
     toBadge.textContent = "Word (.docx)";
     pageTitleH1.textContent = "Free PDF to Word Converter";
-    pageSubtitleP.textContent = "Convert PDF documents into editable Microsoft Word (.docx) files in your browser. 100% private.";
+    pageSubtitleP.textContent = "Convert PDF documents into formatted Microsoft Word (.docx) files in your browser. 100% private.";
     dropTitle.textContent = "Click to choose a PDF (.pdf) file";
-    dropSub.textContent = "Extracts text into an editable .docx Word document with zero uploads";
+    dropSub.textContent = "Preserves headings, bold/italic styles, paragraphs, and page visuals";
     fileInput.accept = "application/pdf,.pdf";
     convertBtn.textContent = "Convert PDF to Word";
   } else {
-    mode = "docx-to-pdf";
     fromBadge.textContent = "Word (.docx)";
     toBadge.textContent = "PDF (.pdf)";
     pageTitleH1.textContent = "Free Word to PDF Converter";
@@ -63,6 +61,14 @@ flipBtn.addEventListener("click", function() {
     fileInput.accept = ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
     convertBtn.textContent = "Convert Word to PDF";
   }
+}
+
+applyModeUI();
+
+flipBtn.addEventListener("click", function() {
+  resetAll();
+  mode = (mode === "docx-to-pdf") ? "pdf-to-docx" : "docx-to-pdf";
+  applyModeUI();
 });
 
 dropZone.addEventListener("click", function() { fileInput.click(); });
@@ -99,6 +105,17 @@ function handleFile(file) {
   textPreviewBox.style.display = "none";
   downloadBtn.style.display = "none";
   readyPdfBlob = null;
+  structuredPages = [];
+}
+
+function dataUrlToUint8Array(dataUrl) {
+  var base64 = dataUrl.split(",")[1];
+  var binary = atob(base64);
+  var bytes = new Uint8Array(binary.length);
+  for (var i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
 }
 
 convertBtn.addEventListener("click", async function() {
@@ -141,46 +158,135 @@ convertBtn.addEventListener("click", async function() {
       convertBtn.disabled = false;
     }
   } else {
-    statusText.textContent = "Extracting text from PDF...";
+    statusText.textContent = "Analyzing PDF fonts, formatting, and visuals...";
     try {
       var pdfBytes = await selectedFile.arrayBuffer();
       var pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes }).promise;
-      var allPagesText = [];
+      structuredPages = [];
+      var previewStrings = [];
 
       for (var pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
-        statusText.textContent = "Reading page " + pageNum + " of " + pdfDoc.numPages + "...";
+        statusText.textContent = "Extracting formatting from page " + pageNum + " of " + pdfDoc.numPages + "...";
         var page = await pdfDoc.getPage(pageNum);
         var textContent = await page.getTextContent();
+        var styles = textContent.styles || {};
+
+        // Check if page has embedded raster images via operator list
+        var opList = await page.getOperatorList();
+        var hasImages = false;
+        for (var k = 0; k < opList.fnArray.length; k++) {
+          if (opList.fnArray[k] === pdfjsLib.OPS.paintImageXObject || opList.fnArray[k] === pdfjsLib.OPS.paintInlineImageXObject) {
+            hasImages = true;
+            break;
+          }
+        }
+
+        // Group text runs into lines with font metadata
         var lines = [];
-        var currentLine = "";
+        var currentRuns = [];
         var lastY = null;
+        var lineFontSize = 11;
 
         textContent.items.forEach(function(item) {
+          if (!item.str) return;
           var y = item.transform ? Math.round(item.transform[5]) : null;
-          if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
-            if (currentLine.trim()) lines.push(currentLine.trim());
-            currentLine = item.str;
-          } else {
-            currentLine += (currentLine && item.str ? " " : "") + item.str;
+          var fontHeight = item.transform ? Math.round(Math.abs(item.transform[3])) : 11;
+          if (fontHeight < 8) fontHeight = 11;
+
+          var styleObj = styles[item.fontName] || {};
+          var fontFamilyRaw = (styleObj.fontFamily || item.fontName || "").toLowerCase();
+          var isBold = fontFamilyRaw.indexOf("bold") !== -1 || fontFamilyRaw.indexOf("black") !== -1 || fontFamilyRaw.indexOf("heavy") !== -1;
+          var isItalic = fontFamilyRaw.indexOf("italic") !== -1 || fontFamilyRaw.indexOf("oblique") !== -1;
+          var isSerif = fontFamilyRaw.indexOf("times") !== -1 || fontFamilyRaw.indexOf("serif") !== -1 || fontFamilyRaw.indexOf("georgia") !== -1;
+
+          if (lastY !== null && y !== null && Math.abs(y - lastY) > 5) {
+            if (currentRuns.length) {
+              lines.push({ runs: currentRuns, fontSize: lineFontSize, y: lastY });
+            }
+            currentRuns = [];
+            lineFontSize = fontHeight;
           }
+
+          if (fontHeight > lineFontSize) lineFontSize = fontHeight;
+          currentRuns.push({
+            text: item.str,
+            bold: isBold,
+            italic: isItalic,
+            fontSize: fontHeight,
+            font: isSerif ? "Times New Roman" : "Calibri"
+          });
           lastY = y;
         });
-        if (currentLine.trim()) lines.push(currentLine.trim());
-        allPagesText.push(lines.join("\n"));
+
+        if (currentRuns.length) {
+          lines.push({ runs: currentRuns, fontSize: lineFontSize, y: lastY });
+        }
+
+        // Merge wrapped lines into natural paragraphs
+        var paragraphs = [];
+        var activePara = null;
+
+        lines.forEach(function(line, idx) {
+          var plainLine = line.runs.map(function(r) { return r.text; }).join(" ").replace(/\s+/g, " ").trim();
+          if (!plainLine) return;
+
+          var isHeading = line.fontSize >= 14;
+          var prevLine = idx > 0 ? lines[idx - 1] : null;
+          var verticalGap = (prevLine && prevLine.y !== null && line.y !== null) ? Math.abs(prevLine.y - line.y) : 0;
+          var startsNewPara = !activePara || isHeading || (prevLine && prevLine.fontSize >= 14) || verticalGap > (line.fontSize * 1.65);
+
+          if (startsNewPara) {
+            if (activePara) paragraphs.push(activePara);
+            activePara = {
+              runs: line.runs.slice(),
+              fontSize: line.fontSize,
+              isHeading: isHeading
+            };
+          } else {
+            activePara.runs.push({ text: " ", bold: false, italic: false, fontSize: line.fontSize, font: line.runs.at(0).font });
+            activePara.runs = activePara.runs.concat(line.runs);
+          }
+        });
+        if (activePara) paragraphs.push(activePara);
+
+        // Render visual snapshot if page contains graphics/images or is scanned
+        var pageImageBytes = null;
+        var pageImageDims = null;
+        if (hasImages || paragraphs.length === 0) {
+          var viewport = page.getViewport({ scale: 1.5 });
+          var canvas = document.createElement("canvas");
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          var ctx = canvas.getContext("2d");
+          await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+          pageImageBytes = dataUrlToUint8Array(canvas.toDataURL("image/png"));
+          var maxDocWidth = 560;
+          var scaleRatio = maxDocWidth / viewport.width;
+          pageImageDims = { width: Math.round(viewport.width * scaleRatio), height: Math.round(viewport.height * scaleRatio) };
+        }
+
+        structuredPages.push({
+          paragraphs: paragraphs,
+          imageBytes: pageImageBytes,
+          imageDims: pageImageDims
+        });
+
+        var pagePreviewText = paragraphs.map(function(p) {
+          return p.runs.map(function(r) { return r.text; }).join("").replace(/\s+/g, " ").trim();
+        }).join("\n\n");
+        if (pageImageBytes && !pagePreviewText) {
+          pagePreviewText = "[Page " + pageNum + " visual snapshot will be embedded in Word]";
+        } else if (pageImageBytes) {
+          pagePreviewText += "\n[+ Embedded page visual included]";
+        }
+        previewStrings.push(pagePreviewText);
       }
 
-      var fullText = allPagesText.join("\n\n--- Page Break ---\n\n").trim();
-      if (!fullText) {
-        statusText.textContent = "No selectable text found (this PDF may be a scanned image).";
-        convertBtn.disabled = false;
-        return;
-      }
-
-      extractedTextArea.value = fullText;
+      extractedTextArea.value = previewStrings.join("\n\n--- Page Break ---\n\n").trim();
       textPreviewBox.style.display = "block";
       downloadBtn.textContent = "Download " + readyDownloadName;
       downloadBtn.style.display = "block";
-      statusText.textContent = "Done! Review or edit the extracted text below, then click Download.";
+      statusText.textContent = "Done! Formatted Word preview ready below—click Download.";
     } catch (err) {
       console.error(err);
       statusText.textContent = "Could not read this PDF file.";
@@ -199,18 +305,49 @@ downloadBtn.addEventListener("click", async function() {
     link.click();
     URL.revokeObjectURL(link.href);
   } else {
-    var textToSave = extractedTextArea.value;
-    if (!textToSave) return;
-    var paragraphs = textToSave.split("\n").map(function(line) {
-      if (line.trim() === "--- Page Break ---") {
-        return new docx.Paragraph({ children: [new docx.PageBreak()] });
+    if (!structuredPages.length) return;
+    var docChildren = new Array();
+
+    structuredPages.forEach(function(pageData, pIdx) {
+      if (pIdx > 0) {
+        docChildren.push(new docx.Paragraph({ children: new Array(new docx.PageBreak()) }));
       }
-      return new docx.Paragraph({
-        children: [new docx.TextRun({ text: line, font: "Calibri", size: 24 })],
-        spacing: { after: 120 }
+
+      pageData.paragraphs.forEach(function(p) {
+        var textRuns = p.runs.map(function(r) {
+          return new docx.TextRun({
+            text: r.text,
+            bold: r.bold || p.isHeading,
+            italics: r.italic,
+            font: r.font,
+            size: Math.max(18, p.fontSize * 2)
+          });
+        });
+
+        docChildren.push(new docx.Paragraph({
+          heading: p.fontSize >= 18 ? docx.HeadingLevel.HEADING_1 : (p.fontSize >= 14 ? docx.HeadingLevel.HEADING_2 : undefined),
+          children: textRuns,
+          spacing: { after: p.isHeading ? 200 : 140, line: 276 }
+        }));
       });
+
+      if (pageData.imageBytes && pageData.imageDims) {
+        docChildren.push(new docx.Paragraph({
+          children: new Array(
+            new docx.ImageRun({
+              data: pageData.imageBytes,
+              transformation: { width: pageData.imageDims.width, height: pageData.imageDims.height }
+            })
+          ),
+          spacing: { before: 160, after: 160 }
+        }));
+      }
     });
-    var doc = new docx.Document({ sections: [{ properties: {}, children: paragraphs }] });
+
+    var doc = new docx.Document({
+      sections: new Array({ properties: {}, children: docChildren })
+    });
+
     var blob = await docx.Packer.toBlob(doc);
     var link2 = document.createElement("a");
     link2.href = URL.createObjectURL(blob);
@@ -219,3 +356,4 @@ downloadBtn.addEventListener("click", async function() {
     URL.revokeObjectURL(link2.href);
   }
 });
+
