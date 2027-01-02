@@ -173,13 +173,16 @@ convertBtn.addEventListener("click", async function() {
 
         // Check if page has embedded raster images via operator list
         var opList = await page.getOperatorList();
-        var hasImages = false;
+        var imageNames = new Array();
         for (var k = 0; k < opList.fnArray.length; k++) {
-          if (opList.fnArray[k] === pdfjsLib.OPS.paintImageXObject || opList.fnArray[k] === pdfjsLib.OPS.paintInlineImageXObject) {
-            hasImages = true;
-            break;
+          if (opList.fnArray.at(k) === pdfjsLib.OPS.paintImageXObject) {
+            var imgId = opList.argsArray.at(k).at(0);
+            if (imgId && imageNames.indexOf(imgId) === -1) {
+              imageNames.push(imgId);
+            }
           }
         }
+
 
         // Group text runs into lines with font metadata
         var lines = [];
@@ -249,35 +252,63 @@ convertBtn.addEventListener("click", async function() {
         });
         if (activePara) paragraphs.push(activePara);
 
-        // Render visual snapshot if page contains graphics/images or is scanned
-        var pageImageBytes = null;
-        var pageImageDims = null;
-        if (hasImages || paragraphs.length === 0) {
-          var viewport = page.getViewport({ scale: 1.5 });
-          var canvas = document.createElement("canvas");
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          var ctx = canvas.getContext("2d");
-          await page.render({ canvasContext: ctx, viewport: viewport }).promise;
-          pageImageBytes = dataUrlToUint8Array(canvas.toDataURL("image/png"));
-          var maxDocWidth = 560;
-          var scaleRatio = maxDocWidth / viewport.width;
-          pageImageDims = { width: Math.round(viewport.width * scaleRatio), height: Math.round(viewport.height * scaleRatio) };
+               // Extract individual embedded images without turning text into an image
+        var extractedImages = new Array();
+        for (var m = 0; m < imageNames.length; m++) {
+          try {
+            var imgObj = await new Promise(function(resolve) {
+              page.objs.get(imageNames.at(m), function(obj) { resolve(obj); });
+            });
+            if (imgObj && imgObj.width && imgObj.height && (imgObj.bitmap || imgObj.data)) {
+              if (imgObj.width < 30 || imgObj.height < 30) continue;
+
+              var imgCanvas = document.createElement("canvas");
+              imgCanvas.width = imgObj.width;
+              imgCanvas.height = imgObj.height;
+              var imgCtx = imgCanvas.getContext("2d");
+
+              if (imgObj.bitmap) {
+                imgCtx.drawImage(imgObj.bitmap, 0, 0);
+              } else if (imgObj.data) {
+                var imgData = imgCtx.createImageData(imgObj.width, imgObj.height);
+                if (imgObj.data.length === imgObj.width * imgObj.height * 4) {
+                  imgData.data.set(imgObj.data);
+                } else if (imgObj.data.length === imgObj.width * imgObj.height * 3) {
+                  var src = imgObj.data;
+                  var dst = imgData.data;
+                  for (var p = 0, q = 0; p < src.length; p += 3, q += 4) {
+                    dst.set(src.subarray(p, p + 3), q);
+                    dst.fill(255, q + 3, q + 4);
+                  }
+                }
+                imgCtx.putImageData(imgData, 0, 0);
+              }
+
+              var maxImgW = 500;
+              var ratio = imgObj.width > maxImgW ? (maxImgW / imgObj.width) : 1;
+              extractedImages.push({
+                bytes: dataUrlToUint8Array(imgCanvas.toDataURL("image/png")),
+                width: Math.round(imgObj.width * ratio),
+                height: Math.round(imgObj.height * ratio)
+              });
+            }
+          } catch (imgErr) {
+            console.warn("Skipped unreadable image object:", imgErr);
+          }
         }
 
         structuredPages.push({
           paragraphs: paragraphs,
-          imageBytes: pageImageBytes,
-          imageDims: pageImageDims
+          images: extractedImages
         });
 
         var pagePreviewText = paragraphs.map(function(p) {
           return p.runs.map(function(r) { return r.text; }).join("").replace(/\s+/g, " ").trim();
         }).join("\n\n");
-        if (pageImageBytes && !pagePreviewText) {
-          pagePreviewText = "[Page " + pageNum + " visual snapshot will be embedded in Word]";
-        } else if (pageImageBytes) {
-          pagePreviewText += "\n[+ Embedded page visual included]";
+        if (extractedImages.length > 0 && !pagePreviewText) {
+          pagePreviewText = "[" + extractedImages.length + " extracted image(s) will be embedded in Word]";
+        } else if (extractedImages.length > 0) {
+          pagePreviewText += "\n[+ " + extractedImages.length + " extracted image(s) included]";
         }
         previewStrings.push(pagePreviewText);
       }
@@ -331,16 +362,18 @@ downloadBtn.addEventListener("click", async function() {
         }));
       });
 
-      if (pageData.imageBytes && pageData.imageDims) {
-        docChildren.push(new docx.Paragraph({
-          children: new Array(
-            new docx.ImageRun({
-              data: pageData.imageBytes,
-              transformation: { width: pageData.imageDims.width, height: pageData.imageDims.height }
-            })
-          ),
-          spacing: { before: 160, after: 160 }
-        }));
+      if (pageData.images && pageData.images.length > 0) {
+        pageData.images.forEach(function(imgItem) {
+          docChildren.push(new docx.Paragraph({
+            children: new Array(
+              new docx.ImageRun({
+                data: imgItem.bytes,
+                transformation: { width: imgItem.width, height: imgItem.height }
+              })
+            ),
+            spacing: { before: 140, after: 140 }
+          }));
+        });
       }
     });
 
@@ -356,4 +389,3 @@ downloadBtn.addEventListener("click", async function() {
     URL.revokeObjectURL(link2.href);
   }
 });
-
