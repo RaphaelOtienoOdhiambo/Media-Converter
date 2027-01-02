@@ -184,16 +184,18 @@ convertBtn.addEventListener("click", async function() {
         }
 
 
-        // Group text runs into lines with font metadata
-        var lines = [];
-        var currentRuns = [];
+   
+         // Group text runs into lines with X/Y coordinates and font metadata
+        var rawLines = new Array();
+        var currentRuns = new Array();
         var lastY = null;
         var lineFontSize = 11;
 
         textContent.items.forEach(function(item) {
           if (!item.str) return;
-          var y = item.transform ? Math.round(item.transform[5]) : null;
-          var fontHeight = item.transform ? Math.round(Math.abs(item.transform[3])) : 11;
+          var x = item.transform ? Math.round(item.transform.at(4)) : 0;
+          var y = item.transform ? Math.round(item.transform.at(5)) : null;
+          var fontHeight = item.transform ? Math.round(Math.abs(item.transform.at(3))) : 11;
           if (fontHeight < 8) fontHeight = 11;
 
           var styleObj = styles[item.fontName] || {};
@@ -204,15 +206,17 @@ convertBtn.addEventListener("click", async function() {
 
           if (lastY !== null && y !== null && Math.abs(y - lastY) > 5) {
             if (currentRuns.length) {
-              lines.push({ runs: currentRuns, fontSize: lineFontSize, y: lastY });
+              rawLines.push({ runs: currentRuns, fontSize: lineFontSize, y: lastY });
             }
-            currentRuns = [];
+            currentRuns = new Array();
             lineFontSize = fontHeight;
           }
 
           if (fontHeight > lineFontSize) lineFontSize = fontHeight;
           currentRuns.push({
             text: item.str,
+            x: x,
+            width: item.width || (item.str.length * fontHeight * 0.5),
             bold: isBold,
             italic: isItalic,
             fontSize: fontHeight,
@@ -222,24 +226,74 @@ convertBtn.addEventListener("click", async function() {
         });
 
         if (currentRuns.length) {
-          lines.push({ runs: currentRuns, fontSize: lineFontSize, y: lastY });
+          rawLines.push({ runs: currentRuns, fontSize: lineFontSize, y: lastY });
         }
 
-        // Merge wrapped lines into natural paragraphs
-        var paragraphs = [];
+        // Split each line into columns whenever there is a wide horizontal gap (> 28px)
+        var lines = rawLines.map(function(line) {
+          var sorted = line.runs.slice().sort(function(a, b) { return a.x - b.x; });
+          var cells = new Array();
+          var activeCell = new Array(sorted.at(0));
+
+          for (var c = 1; c < sorted.length; c++) {
+            var prev = sorted.at(c - 1);
+            var curr = sorted.at(c);
+            var gap = curr.x - (prev.x + prev.width);
+            if (gap > 28) {
+              cells.push(activeCell);
+              activeCell = new Array(curr);
+            } else {
+              activeCell.push(curr);
+            }
+          }
+          cells.push(activeCell);
+          return { runs: sorted, cells: cells, fontSize: line.fontSize, y: line.y };
+        });
+
+        // Group consecutive multi-column rows into tables and normal lines into paragraphs
+        var blocks = new Array();
         var activePara = null;
+        var activeTableRows = new Array();
+
+        function flushPara() {
+          if (activePara) {
+            blocks.push({ type: "paragraph", data: activePara });
+            activePara = null;
+          }
+        }
+
+        function flushTable() {
+          if (activeTableRows.length >= 2) {
+            blocks.push({ type: "table", rows: activeTableRows });
+          } else if (activeTableRows.length === 1) {
+            var singleRowRuns = new Array();
+            activeTableRows.at(0).forEach(function(cellRuns, idx) {
+              if (idx > 0) singleRowRuns.push({ text: "   ", bold: false, italic: false, fontSize: 11, font: "Calibri" });
+              singleRowRuns = singleRowRuns.concat(cellRuns);
+            });
+            blocks.push({ type: "paragraph", data: { runs: singleRowRuns, fontSize: singleRowRuns.at(0).fontSize, isHeading: false } });
+          }
+          activeTableRows = new Array();
+        }
 
         lines.forEach(function(line, idx) {
           var plainLine = line.runs.map(function(r) { return r.text; }).join(" ").replace(/\s+/g, " ").trim();
           if (!plainLine) return;
 
+          if (line.cells.length >= 2) {
+            flushPara();
+            activeTableRows.push(line.cells);
+            return;
+          }
+
+          flushTable();
           var isHeading = line.fontSize >= 14;
-          var prevLine = idx > 0 ? lines[idx - 1] : null;
+          var prevLine = idx > 0 ? lines.at(idx - 1) : null;
           var verticalGap = (prevLine && prevLine.y !== null && line.y !== null) ? Math.abs(prevLine.y - line.y) : 0;
-          var startsNewPara = !activePara || isHeading || (prevLine && prevLine.fontSize >= 14) || verticalGap > (line.fontSize * 1.65);
+          var startsNewPara = !activePara || isHeading || (prevLine && (prevLine.fontSize >= 14 || prevLine.cells.length >= 2)) || verticalGap > (line.fontSize * 1.65);
 
           if (startsNewPara) {
-            if (activePara) paragraphs.push(activePara);
+            flushPara();
             activePara = {
               runs: line.runs.slice(),
               fontSize: line.fontSize,
@@ -250,7 +304,9 @@ convertBtn.addEventListener("click", async function() {
             activePara.runs = activePara.runs.concat(line.runs);
           }
         });
-        if (activePara) paragraphs.push(activePara);
+        flushPara();
+        flushTable();
+
 
                // Extract individual embedded images without turning text into an image
         var extractedImages = new Array();
@@ -297,14 +353,22 @@ convertBtn.addEventListener("click", async function() {
           }
         }
 
-        structuredPages.push({
-          paragraphs: paragraphs,
-          images: extractedImages
-        });
+     structuredPages.push({
+       blocks: blocks,
+       images: extractedImages
+     });
 
-        var pagePreviewText = paragraphs.map(function(p) {
-          return p.runs.map(function(r) { return r.text; }).join("").replace(/\s+/g, " ").trim();
-        }).join("\n\n");
+     var pagePreviewText = blocks.map(function(b) {
+       if (b.type === "table") {
+         return b.rows.map(function(row) {
+           return "| " + row.map(function(cell) {
+             return cell.map(function(r) { return r.text; }).join("").trim();
+           }).join(" | ") + " |";
+         }).join("\n");
+       }
+       return b.data.runs.map(function(r) { return r.text; }).join("").replace(/\s+/g, " ").trim();
+     }).join("\n\n");
+
         if (extractedImages.length > 0 && !pagePreviewText) {
           pagePreviewText = "[" + extractedImages.length + " extracted image(s) will be embedded in Word]";
         } else if (extractedImages.length > 0) {
@@ -344,16 +408,56 @@ downloadBtn.addEventListener("click", async function() {
         docChildren.push(new docx.Paragraph({ children: new Array(new docx.PageBreak()) }));
       }
 
-      pageData.paragraphs.forEach(function(p) {
-        var textRuns = p.runs.map(function(r) {
-          return new docx.TextRun({
-            text: r.text,
-            bold: r.bold || p.isHeading,
-            italics: r.italic,
-            font: r.font,
-            size: Math.max(18, p.fontSize * 2)
-          });
-        });
+         pageData.blocks.forEach(function(block) {
+     if (block.type === "table") {
+       var maxCols = 0;
+       block.rows.forEach(function(r) { if (r.length > maxCols) maxCols = r.length; });
+
+       var tableRows = block.rows.map(function(rowCells, rIdx) {
+         var cells = new Array();
+         for (var cIdx = 0; cIdx < maxCols; cIdx++) {
+           var cellRunsData = cIdx < rowCells.length ? rowCells.at(cIdx) : new Array({ text: "", bold: false, italic: false, fontSize: 11, font: "Calibri" });
+           var cellRuns = cellRunsData.map(function(r) {
+             return new docx.TextRun({
+               text: r.text,
+               bold: r.bold || rIdx === 0,
+               italics: r.italic,
+               font: r.font,
+               size: Math.max(18, r.fontSize * 2)
+             });
+           });
+           cells.push(new docx.TableCell({
+             children: new Array(new docx.Paragraph({ children: cellRuns }))
+           }));
+         }
+         return new docx.TableRow({ children: cells });
+       });
+
+       docChildren.push(new docx.Table({
+         width: { size: 100, type: docx.WidthType.PERCENTAGE },
+         rows: tableRows
+       }));
+       docChildren.push(new docx.Paragraph({ text: "" }));
+     } else {
+       var p = block.data;
+       var textRuns = p.runs.map(function(r) {
+         return new docx.TextRun({
+           text: r.text,
+           bold: r.bold || p.isHeading,
+           italics: r.italic,
+           font: r.font,
+           size: Math.max(18, p.fontSize * 2)
+         });
+       });
+
+       docChildren.push(new docx.Paragraph({
+         heading: p.fontSize >= 18 ? docx.HeadingLevel.HEADING_1 : (p.fontSize >= 14 ? docx.HeadingLevel.HEADING_2 : undefined),
+         children: textRuns,
+         spacing: { after: p.isHeading ? 200 : 140, line: 276 }
+       }));
+     }
+   });
+
 
         docChildren.push(new docx.Paragraph({
           heading: p.fontSize >= 18 ? docx.HeadingLevel.HEADING_1 : (p.fontSize >= 14 ? docx.HeadingLevel.HEADING_2 : undefined),
