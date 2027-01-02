@@ -10,6 +10,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  
 
 
 
@@ -50,6 +52,14 @@
     .info-section h3 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.25rem; }
     .related-links { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.9rem; }
     .related-links a { color: var(--primary); text-decoration: none; margin-right: 1rem; font-weight: 500; }
+     .flip-bar { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+ .format-badge { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; padding: 0.45rem 1rem; border-radius: 8px; font-weight: 700; font-size: 0.95rem; }
+ .flip-btn { background: #0f172a; color: #fff; border: none; padding: 0.45rem 0.9rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+ .flip-btn:hover { background: #334155; }
+ .text-preview-box { display: none; margin-top: 1.5rem; }
+ .text-preview-box label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 0.5rem; }
+ .text-preview-box textarea { width: 100%; height: 420px; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; font-family: Calibri, -apple-system, sans-serif; font-size: 0.95rem; line-height: 1.5; resize: vertical; }
+
     footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
@@ -67,14 +77,20 @@
 
   <main>
     <section class="hero">
-      <h1>Free Word to PDF Converter</h1>
-      <p>Convert Microsoft Word (.docx) documents into clean PDF files directly in your browser. 100% private.</p>
+      <h1 id="pageTitleH1">Free Word to PDF Converter</h1>
+      <p id="pageSubtitleP">Convert Microsoft Word (.docx) documents into clean PDF files directly in your browser. 100% private.</p>
     </section>
+     <div class="flip-bar">
+   <span class="format-badge" id="fromBadge">Word (.docx)</span>
+   <button type="button" class="flip-btn" id="flipDirectionBtn" title="Flip conversion direction">&#8644; Flip</button>
+   <span class="format-badge" id="toBadge">PDF (.pdf)</span>
+ </div>
+
 
     <section class="converter-card">
       <div class="drop-zone" id="docxDropZone">
-        <strong>Click to choose a Word (.docx) file</strong> or drag and drop it here
-        <p>Converts .docx essays, letters, and reports into PDF with zero server uploads</p>
+        <strong id="dropTitle">Click to choose a Word (.docx) file</strong> or drag and drop it here
+        <p id="dropSub">Converts .docx essays, letters, and reports into PDF with zero server uploads</p>
         <input type="file" id="docxInput" accept=".docx,application/vnd.openxmlformats-word-to-pdfdocument.wordprocessingml.document" hidden />
       </div>
 
@@ -88,6 +104,11 @@
       <div id="docxPdfPreviewBox" style="display: none; width: 100%; margin-top: 1.5rem;">
         <iframe id="docxPdfPreviewFrame" title="Word PDF Preview" style="width: 100%; height: 650px; border: 1px solid #e2e8f0; border-radius: 8px; display: block;"></iframe>
       </div>
+       <div class="text-preview-box" id="textPreviewBox">
+   <label for="extractedTextArea">Word Document Preview (you can edit text before downloading):</label>
+   <textarea id="extractedTextArea"></textarea>
+ </div>
+
       <button id="downloadDocxPdfBtn" style="display: none; width: 100%; margin-top: 1rem; padding: 0.9rem 1.25rem; background: #16a34a; color: #ffffff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">Download PDF</button>
 
       <div id="docxRenderArea" class="render-area"></div>
