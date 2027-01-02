@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Merge multiple PDF files into one single PDF document online for free. Fast, private browser-based PDF combiner with instant preview and zero uploads." />
+  <title>Merge PDF Files Online Free - AllFileConverter</title>
+  <!-- PASTE YOUR ADSENSE <script> AND pdf-lib.min.js <script> FROM pdf.html RIGHT BELOW THIS LINE -->
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background-color: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    header .logo { font-weight: 700; font-size: 1.25rem; color: var(--primary); text-decoration: none; }
+    nav a { margin-left: 1.25rem; text-decoration: none; color: var(--text); font-size: 0.95rem; font-weight: 500; }
+    nav a:hover { color: var(--primary); }
+    main { max-width: 720px; margin: 2.5rem auto; padding: 0 1rem; }
+    .hero { text-align: center; margin-bottom: 2rem; }
+    .hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .hero p { color: var(--muted); margin: 0; }
+    .converter-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+    .drop-zone { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 2.5rem 1rem; text-align: center; cursor: pointer; }
+    .drop-zone:hover, .drop-zone.dragover { border-color: var(--primary); background: #eff6ff; }
+    .drop-zone p { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.9rem; }
+    .controls { margin-top: 1.5rem; display: none; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+    .merge-list { width: 100%; font-size: 0.9rem; color: var(--muted); background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border); }
+    button.action-btn { background: var(--primary); color: #fff; border: none; padding: 0.65rem 1.2rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button.action-btn:hover { background: var(--primary-hover); }
+    button.action-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .status-text { margin-top: 1rem; font-size: 0.9rem; color: var(--muted); text-align: center; }
+    .info-section { margin-top: 4.5rem; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.75rem; }
+    .info-section h2 { margin-top: 0; font-size: 1.25rem; }
+    .info-section h3 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.25rem; }
+    .related-links { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.9rem; }
+    .related-links a { color: var(--primary); text-decoration: none; margin-right: 1rem; font-weight: 500; }
+    footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo">AllFileConverter</a>
+    <nav>
+      <a href="index.html">Photo Converter</a>
+      <a href="video.html">Video Converter</a>
+      <a href="pdf.html">PDF Converter</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Free Online PDF Merger</h1>
+      <p>Combine two or more PDF files into one single PDF document right in your browser. 100% private.</p>
+    </section>
+
+    <section class="converter-card">
+      <div class="drop-zone" id="mergeDropZone">
+        <strong>Click to select 2 or more PDF files</strong> or drag and drop them here
+        <p>Hold Ctrl (Windows) or Cmd (Mac) to select multiple PDFs at once</p>
+        <input type="file" id="mergeInput" accept="application/pdf" multiple hidden />
+      </div>
+
+      <div class="controls" id="mergeControls">
+        <div class="merge-list" id="mergeList"></div>
+        <span id="mergeCountText"></span>
+        <button class="action-btn" id="mergePdfBtn">Merge PDFs</button>
+      </div>
+
+      <div class="status-text" id="mergeStatus"></div>
+
+      <div id="mergePdfPreviewBox" style="display: none; width: 100%; margin-top: 1.5rem;">
+        <iframe id="mergePdfPreviewFrame" title="Merged PDF Preview" style="width: 100%; height: 650px; border: 1px solid #e2e8f0; border-radius: 8px; display: block;"></iframe>
+      </div>
+      <button id="downloadMergePdfBtn" style="display: none; width: 100%; margin-top: 1rem; padding: 0.9rem 1.25rem; background: #16a34a; color: #ffffff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;">Download Merged PDF</button>
+    </section>
+
+    <section class="info-section">
+      <h2>How to Merge PDF Files Online</h2>
+      <p>Combining separate PDF chapters, invoices, or scanned pages into one clean document takes seconds with AllFileConverter. Everything runs locally inside your browser so private documents never touch a remote server.</p>
+      <ol>
+        <li>Click the upload area above and pick <strong>2 or more PDF files</strong>.</li>
+        <li>Click <strong>Merge PDFs</strong> to combine all pages into a single file.</li>
+        <li>Scroll through your merged document in the live preview viewer and click the green <strong>Download Merged PDF</strong> button.</li>
+      </ol>
+
+      <div class="related-links">
+        <strong>More Tools:</strong>
+        <a href="pdf.html">Photos to PDF &amp; PDF to Photos</a>
+        <a href="jpg-to-pdf.html">JPG to PDF</a>
+        <a href="png-to-jpg.html">PNG to JPG</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2027 AllFileConverter &middot;
+    <a href="about.html">About</a> &middot;
+    <a href="privacy.html">Privacy Policy</a>
+  </footer>
+
+  <script>
+    var mergeDropZone = document.getElementById("mergeDropZone");
+    var mergeInput = document.getElementById("mergeInput");
+    var mergeControls = document.getElementById("mergeControls");
+    var mergeCountText = document.getElementById("mergeCountText");
+    var mergeList = document.getElementById("mergeList");
+    var mergePdfBtn = document.getElementById("mergePdfBtn");
+    var mergeStatus = document.getElementById("mergeStatus");
+    var mergePdfPreviewBox = document.getElementById("mergePdfPreviewBox");
+    var mergePdfPreviewFrame = document.getElementById("mergePdfPreviewFrame");
+    var downloadMergePdfBtn = document.getElementById("downloadMergePdfBtn");
+    var pdfFilesToMerge = [];
+    var readyMergedPdfBlob = null;
+
+    downloadMergePdfBtn.addEventListener("click", function() {
+      if (!readyMergedPdfBlob) return;
+      var link = document.createElement("a");
+      link.href = URL.createObjectURL(readyMergedPdfBlob);
+      link.download = "AllFileConverter-Merged.pdf";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+
+    mergeDropZone.addEventListener("click", function() { mergeInput.click(); });
+    mergeDropZone.addEventListener("dragover", function(e) { e.preventDefault(); mergeDropZone.classList.add("dragover"); });
+    mergeDropZone.addEventListener("dragleave", function() { mergeDropZone.classList.remove("dragover"); });
+    mergeDropZone.addEventListener("drop", function(e) {
+      e.preventDefault();
+      mergeDropZone.classList.remove("dragover");
+      handleMergeFiles(e.dataTransfer.files);
+    });
+    mergeInput.addEventListener("change", function(e) { handleMergeFiles(e.target.files); });
+
+    function handleMergeFiles(fileList) {
+      pdfFilesToMerge = Array.from(fileList).filter(function(f) { return f.type === "application/pdf"; });
+      if (pdfFilesToMerge.length < 2) {
+        alert("Please select at least 2 PDF files to merge.");
+        return;
+      }
+      mergeCountText.textContent = pdfFilesToMerge.length + " PDF files selected";
+      mergeList.innerHTML = pdfFilesToMerge.map(function(f, idx) {
+        return "<div>" + (idx + 1) + ". " + f.name + "</div>";
+      }).join("");
+      mergeControls.style.display = "flex";
+      mergeStatus.textContent = "";
+      mergePdfPreviewBox.style.display = "none";
+      downloadMergePdfBtn.style.display = "none";
+      readyMergedPdfBlob = null;
+    }
+
+    mergePdfBtn.addEventListener("click", async function() {
+      if (pdfFilesToMerge.length < 2) return;
+      mergePdfBtn.disabled = true;
+      mergeStatus.textContent = "Merging your PDFs...";
+
+      try {
+        var PDFDocument = PDFLib.PDFDocument;
+        var mergedPdf = await PDFDocument.create();
+
+        for (var i = 0; i < pdfFilesToMerge.length; i++) {
+          mergeStatus.textContent = "Adding PDF " + (i + 1) + " of " + pdfFilesToMerge.length + "...";
+          var bytes = await pdfFilesToMerge[i].arrayBuffer();
+          var donorPdf = await PDFDocument.load(bytes);
+          var copiedPages = await mergedPdf.copyPages(donorPdf, donorPdf.getPageIndices());
+          copiedPages.forEach(function(page) { mergedPdf.addPage(page); });
+        }
+
+        var mergedBytes = await mergedPdf.save();
+        readyMergedPdfBlob = new Blob([mergedBytes], { type: "application/pdf" });
+        mergePdfPreviewFrame.src = URL.createObjectURL(readyMergedPdfBlob);
+        mergePdfPreviewBox.style.display = "block";
+        downloadMergePdfBtn.textContent = "Download AllFileConverter-Merged.pdf";
+        downloadMergePdfBtn.style.display = "block";
+        mergeStatus.textContent = "Done! Preview your merged PDF below or click Download.";
+      } catch (err) {
+        console.error(err);
+        mergeStatus.textContent = "Could not merge these PDFs. Make sure none are password-protected.";
+      } finally {
+        mergePdfBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
