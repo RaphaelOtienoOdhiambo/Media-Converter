@@ -257,6 +257,15 @@
       URL.revokeObjectURL(link.href);
     });
 
+        formatSelect.addEventListener("change", () => {
+      previewBox.style.display = "none";
+      previewBox.innerHTML = "";
+      downloadBtn.style.display = "none";
+      statusBox.style.display = "none";
+      progressContainer.style.display = "none";
+      progressBar.style.width = "0%";
+      readyBlob = null;
+    });
 
     dropZone.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", (e) => {
