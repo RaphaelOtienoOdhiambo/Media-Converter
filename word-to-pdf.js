@@ -464,7 +464,7 @@ downloadBtn.addEventListener("click", async function() {
           children: textRuns,
           spacing: { after: p.isHeading ? 200 : 140, line: 276 }
         }));
-      });
+  
 
       if (pageData.images && pageData.images.length > 0) {
         pageData.images.forEach(function(imgItem) {
