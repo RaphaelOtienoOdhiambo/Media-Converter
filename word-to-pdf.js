@@ -460,10 +460,7 @@ downloadBtn.addEventListener("click", async function() {
 
 
         docChildren.push(new docx.Paragraph({
-          heading: p.fontSize >= 18 ? docx.HeadingLevel.HEADING_1 : (p.fontSize >= 14 ? docx.HeadingLevel.HEADING_2 : undefined),
-          children: textRuns,
-          spacing: { after: p.isHeading ? 200 : 140, line: 276 }
-        }));
+          
   
 
       if (pageData.images && pageData.images.length > 0) {
