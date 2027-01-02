@@ -458,8 +458,6 @@ downloadBtn.addEventListener("click", async function() {
      }
    });
 
-
-        docChildren.push(new docx.Paragraph({
           
   
 
